@@ -1,4 +1,3 @@
-
 import java.io.*;
 import java.util.*;
 
@@ -6,196 +5,103 @@ public class EmployeeManager {
 
     public static void main(String[] args) {
 
-        
-        if (args.length != 1) {
-            System.out.println("Error: Please provide exactly one argument.");
-            System.out.println("Commands:");
-            System.out.println("   l          -> Load all employees");
-            System.out.println("   s          -> Show random employee");
-            System.out.println("   +Name      -> Add new employee");
-            System.out.println("   ?Name      -> Search employee");
-            System.out.println("   c          -> Count words and characters");
-            System.out.println("   uName      -> Update employee to 'Updated'");
-            System.out.println("   dName      -> Delete employee");
+        if (args.length == 0) {
+            System.out.println("Error: Invalid number of arguments.");
+            System.out.println("Usage:");
+            System.out.println("  java EmployeeManager l         -> list all employees");
+            System.out.println("  java EmployeeManager s         -> print a random employee");
+            System.out.println("  java EmployeeManager +Name     -> add Name (example: +Rakib)");
+            System.out.println("  java EmployeeManager ?Name     -> search Name (example: ?Alice)");
+            System.out.println("  java EmployeeManager c         -> count employees");
+            System.out.println("  java EmployeeManager uName     -> update Name to 'Updated' (example: uBob)");
+            System.out.println("  java EmployeeManager dName     -> delete Name (example: dJane)");
             return;
         }
 
         String command = args[0];
 
-        // Command: l → Load all employees
         if (command.equals("l")) {
             System.out.println("Loading data ...");
-            try {
-                BufferedReader bufferedReader = new BufferedReader(
-                        new InputStreamReader(new FileInputStream("employees.txt")));
-
-                String dataLine = bufferedReader.readLine();
-                String[] employees = dataLine.split(",");
-
-                for (String employee : employees) {
-                    System.out.println(employee.trim());
-                }
-
-            } catch (Exception e) {
-                System.out.println("Error loading data.");
-            }
+            String[] employees = readEmployees();
+            for (String emp : employees) System.out.println(emp);
             System.out.println("Data Loaded.");
-        }
-
-        // Command: s → Show random employee
-        else if (command.equals("s")) {
+        } else if (command.equals("s")) {
             System.out.println("Loading data ...");
-            try {
-                BufferedReader bufferedReader = new BufferedReader(
-                        new InputStreamReader(new FileInputStream("employees.txt")));
-
-                String dataLine = bufferedReader.readLine();
-                String[] employees = dataLine.split(",");
-
-                Random random = new Random();
-                int randomIndex = random.nextInt(employees.length);
-
-                System.out.println("Random Employee: " + employees[randomIndex].trim());
-
-            } catch (Exception e) {
-                System.out.println("Error loading data.");
-            }
+            String[] employees = readEmployees();
+            Random rand = new Random();
+            int idx = rand.nextInt(employees.length);
+            System.out.println(employees[idx]);
             System.out.println("Data Loaded.");
-        }
-
-        // Command: +Name → Add new employee
-        else if (command.startsWith("+")) {
+        } else if (command.startsWith("+")) {
             System.out.println("Loading data ...");
-            try {
-                BufferedWriter bufferedWriter = new BufferedWriter(
-                        new FileWriter("employees.txt", true));
-
-                String newEmployeeName = command.substring(1);
-                bufferedWriter.write(", " + newEmployeeName);
-                bufferedWriter.close();
-
-            } catch (Exception e) {
-                System.out.println("Error writing data.");
-            }
+            String name = command.substring(1);
+            appendEmployee(name);
+            System.out.println("Added: " + name);
             System.out.println("Data Loaded.");
-        }
-
-        // Command: ?Name → Search employee
-        else if (command.startsWith("?")) {
+        } else if (command.startsWith("?")) {
             System.out.println("Loading data ...");
-            try {
-                BufferedReader bufferedReader = new BufferedReader(
-                        new InputStreamReader(new FileInputStream("employees.txt")));
-
-                String dataLine = bufferedReader.readLine();
-                String[] employees = dataLine.split(",");
-
-                String searchName = command.substring(1);
-                boolean found = false;
-
-                for (String employee : employees) {
-                    if (employee.trim().equals(searchName)) {
-                        System.out.println("Employee found!");
-                        found = true;
-                        break;
-                    }
-                }
-
-                if (!found) {
-                    System.out.println("Employee not found.");
-                }
-
-            } catch (Exception e) {
-                System.out.println("Error loading data.");
-            }
+            String name = command.substring(1);
+            String[] employees = readEmployees();
+            boolean found = Arrays.asList(employees).contains(name);
+            if (found) System.out.println("Employee found!");
+            else System.out.println("Employee not found!");
             System.out.println("Data Loaded.");
-        }
-
-        // Command: c → Count words and characters
-        else if (command.equals("c")) {
+        } else if (command.equals("c")) {
             System.out.println("Loading data ...");
-            try {
-                BufferedReader bufferedReader = new BufferedReader(
-                        new InputStreamReader(new FileInputStream("employees.txt")));
-
-                String dataLine = bufferedReader.readLine();
-                char[] characters = dataLine.toCharArray();
-
-                int wordCount = 1;
-                for (char ch : characters) {
-                    if (ch == ',') {
-                        wordCount++;
-                    }
-                }
-
-                System.out.println("Words: " + wordCount + ", Characters: " + characters.length);
-
-            } catch (Exception e) {
-                System.out.println("Error loading data.");
-            }
+            String[] employees = readEmployees();
+            System.out.println(employees.length + " employee(s) found");
             System.out.println("Data Loaded.");
-        }
-
-        // Command: uName → Update an employee
-        else if (command.startsWith("u")) {
+        } else if (command.startsWith("u")) {
             System.out.println("Loading data ...");
-            try {
-                BufferedReader bufferedReader = new BufferedReader(
-                        new InputStreamReader(new FileInputStream("employees.txt")));
-
-                String dataLine = bufferedReader.readLine();
-                String[] employees = dataLine.split(",");
-
-                String updateName = command.substring(1);
-
-                for (int i = 0; i < employees.length; i++) {
-                    if (employees[i].trim().equals(updateName)) {
-                        employees[i] = "Updated";
-                    }
-                }
-
-                BufferedWriter bufferedWriter = new BufferedWriter(
-                        new FileWriter("employees.txt"));
-
-                bufferedWriter.write(String.join(",", employees));
-                bufferedWriter.close();
-
-            } catch (Exception e) {
-                System.out.println("Error updating data.");
+            String name = command.substring(1);
+            String[] employees = readEmployees();
+            for (int i = 0; i < employees.length; i++) {
+                if (employees[i].equals(name)) employees[i] = "Updated";
             }
+            writeEmployees(employees);
             System.out.println("Data Updated.");
-        }
-
-        // Command: dName → Delete an employee
-        else if (command.startsWith("d")) {
+        } else if (command.startsWith("d")) {
             System.out.println("Loading data ...");
-            try {
-                BufferedReader bufferedReader = new BufferedReader(
-                        new InputStreamReader(new FileInputStream("employees.txt")));
-
-                String dataLine = bufferedReader.readLine();
-                String[] employees = dataLine.split(",");
-
-                String deleteName = command.substring(1);
-
-                List<String> employeeList = new ArrayList<>();
-
-                for (String emp : employees) {
-                    if (!emp.trim().equals(deleteName)) {
-                        employeeList.add(emp.trim());
-                    }
-                }
-
-                BufferedWriter bufferedWriter = new BufferedWriter(
-                        new FileWriter("employees.txt"));
-
-                bufferedWriter.write(String.join(",", employeeList));
-                bufferedWriter.close();
-
-            } catch (Exception e) {
-                System.out.println("Error deleting data.");
-            }
+            String name = command.substring(1);
+            List<String> list = new ArrayList<>(Arrays.asList(readEmployees()));
+            list.remove(name);
+            writeEmployees(list.toArray(new String[0]));
             System.out.println("Data Deleted.");
+        }
+    }
+
+    // --- Methods ---
+
+    public static String[] readEmployees() {
+        try {
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(new FileInputStream(Constants.EMPLOYEES_FILE)));
+            String line = reader.readLine();
+            reader.close();
+            return line.split(",");
+        } catch (Exception ex) {
+            System.out.println("Error reading file: " + ex.getMessage());
+            return new String[0];
+        }
+    }
+
+    public static void writeEmployees(String[] employees) {
+        try {
+            BufferedWriter writer = new BufferedWriter(new FileWriter(Constants.EMPLOYEES_FILE));
+            writer.write(String.join(",", employees));
+            writer.close();
+        } catch (Exception ex) {
+            System.out.println("Error writing file: " + ex.getMessage());
+        }
+    }
+
+    public static void appendEmployee(String name) {
+        try {
+            BufferedWriter writer = new BufferedWriter(new FileWriter(Constants.EMPLOYEES_FILE, true));
+            writer.write(", " + name);
+            writer.close();
+        } catch (Exception ex) {
+            System.out.println("Error appending file: " + ex.getMessage());
         }
     }
 }
