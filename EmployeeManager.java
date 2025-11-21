@@ -95,22 +95,13 @@ public class EmployeeManager {
         System.out.println("Data Loaded.");
     }
 
+    // --- Task #8: Simplified count operation ---
     private static void countEmployees() {
         System.out.println("Loading data ...");
         try (BufferedReader reader = new BufferedReader(new FileReader("employees.txt"))) {
             String line = reader.readLine();
-            char[] chars = line.toCharArray();
-            boolean inWord = false;
-            int count = 0;
-            for (char c : chars) {
-                if (c != ' ' && !inWord) {
-                    count++;
-                    inWord = true;
-                } else if (c == ' ') {
-                    inWord = false;
-                }
-            }
-            System.out.println(count + " word(s) found, total chars: " + chars.length);
+            String[] employees = line.split(",");
+            System.out.println(employees.length + " employee(s) found.");
         } catch (Exception e) {
             System.out.println("Error reading file.");
         }
